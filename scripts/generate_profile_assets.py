@@ -615,23 +615,6 @@ def render_hero_banner(metrics: Dict[str, Any], t: Dict[str, Any]) -> str:
             f'<text x="{lx}" y="{ly + 12}" font-family="{FONT_SANS}" font-size="10" fill="{t["ink_muted"]}">{esc(sub)}</text>'
         )
 
-    # 4 Benchmark chips at bottom left
-    chips = [
-        (34, "0.994 AUROC", "Verity AI Forensics", t["cyan"], t["cyan_soft"]),
-        (166, "0.705 F1", "ViT-B/16 HAM10000", t["indigo"], t["indigo_soft"]),
-        (294, "E5 + BART", "Multi-source NLI", t["teal"], t["teal_soft"]),
-        (418, "2nd Place", "ARGONYX · Pengu AI", t["amber"], t["amber_soft"]),
-    ]
-    chip_svg = []
-    for cx, metric_txt, sub_txt, fg, bg in chips:
-        chip_svg.append(
-            f'<g transform="translate({cx}, 232)">'
-            f'<rect x="0" y="0" width="122" height="54" rx="8" fill="{bg}" stroke="{fg}" stroke-opacity="0.35" stroke-width="1"/>'
-            f'<text x="11" y="23" font-family="{FONT_MONO}" font-size="13.5" font-weight="700" fill="{fg}">{esc(metric_txt)}</text>'
-            f'<text x="11" y="41" font-family="{FONT_SANS}" font-size="10.2" fill="{t["ink_sec"]}">{esc(sub_txt)}</text>'
-            f'</g>'
-        )
-
     grid_bg_op = "0.22" if is_dark else "0.45"
 
     return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}" role="img" aria-labelledby="heroTitle heroDesc">
@@ -651,21 +634,19 @@ def render_hero_banner(metrics: Dict[str, Any], t: Dict[str, Any]) -> str:
   <text x="574" y="37" font-family="{FONT_MONO}" font-size="9.5" font-weight="600" letter-spacing="1.1" fill="{t['ink_muted']}">APPLIED AI SYSTEMS STACK · AXONOMETRIC VIEW</text>
 
   <!-- Eyebrow pill -->
-  <rect x="34" y="28" width="292" height="24" rx="12" fill="{t['panel']}" stroke="{t['border']}" stroke-width="1"/>
-  <circle cx="48" cy="40" r="3.8" fill="{t['teal']}"/>
-  <text x="60" y="44" font-family="{FONT_MONO}" font-size="10.2" font-weight="600" letter-spacing="0.8" fill="{t['ink_sec']}">MACHINE LEARNING &amp; APPLIED AI</text>
+  <rect x="34" y="60" width="292" height="24" rx="12" fill="{t['panel']}" stroke="{t['border']}" stroke-width="1"/>
+  <circle cx="48" cy="72" r="3.8" fill="{t['teal']}"/>
+  <text x="60" y="76" font-family="{FONT_MONO}" font-size="10.2" font-weight="600" letter-spacing="0.8" fill="{t['ink_sec']}">MACHINE LEARNING &amp; APPLIED AI</text>
 
   <!-- Primary identity -->
-  <text x="34" y="94" font-family="{FONT_SANS}" font-size="34" font-weight="800" letter-spacing="-0.6" fill="{t['ink']}">D Venkata Abhishek</text>
-  <text x="34" y="120" font-family="{FONT_SANS}" font-size="13.5" font-weight="600" fill="{t['cyan']}">B.E. Computer Science &amp; Engineering · BMSIT&amp;M, Bengaluru<tspan font-family="{FONT_MONO}" font-size="12" fill="{t['ink_muted']}"> · 9.5 CGPA ('29)</tspan></text>
+  <text x="34" y="132" font-family="{FONT_SANS}" font-size="35" font-weight="800" letter-spacing="-0.6" fill="{t['ink']}">D Venkata Abhishek</text>
+  <text x="34" y="160" font-family="{FONT_SANS}" font-size="13.5" font-weight="600" fill="{t['cyan']}">B.E. Computer Science &amp; Engineering · BMSIT&amp;M, Bengaluru<tspan font-family="{FONT_MONO}" font-size="12" fill="{t['ink_muted']}"> · 9.5 CGPA ('29)</tspan></text>
+  <line x1="34" y1="181" x2="106" y2="181" stroke="{t['border']}" stroke-width="1.5"/>
 
   <!-- Evidence-driven thesis -->
-  <text x="34" y="156" font-family="{FONT_SANS}" font-size="13.5" fill="{t['ink_sec']}">Building multimodal deepfake forensics, medical computer vision,</text>
-  <text x="34" y="177" font-family="{FONT_SANS}" font-size="13.5" fill="{t['ink_sec']}">RAG/NLI claim verification, and policy-gated local MCP agents —</text>
-  <text x="34" y="198" font-family="{FONT_SANS}" font-size="13.5" fill="{t['ink_sec']}">calibrated and benchmarked rigorously on unseen held-out data.</text>
-
-  <!-- Benchmark chips -->
-  {"".join(chip_svg)}
+  <text x="34" y="206" font-family="{FONT_SANS}" font-size="13.8" fill="{t['ink_sec']}">Building multimodal deepfake forensics, medical computer vision,</text>
+  <text x="34" y="228" font-family="{FONT_SANS}" font-size="13.8" fill="{t['ink_sec']}">RAG/NLI claim verification, and policy-gated local MCP agents —</text>
+  <text x="34" y="250" font-family="{FONT_SANS}" font-size="13.8" fill="{t['ink_sec']}">calibrated and benchmarked rigorously on unseen held-out data.</text>
 
   <!-- Isometric 3D Observatory Stack -->
   {"".join(grid_lines)}

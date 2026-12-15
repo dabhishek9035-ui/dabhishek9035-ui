@@ -15,21 +15,19 @@
   <text x="574" y="37" font-family="'JetBrains Mono', 'Cascadia Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace" font-size="9.5" font-weight="600" letter-spacing="1.1" fill="#98A4B3">APPLIED AI SYSTEMS STACK · AXONOMETRIC VIEW</text>
 
   <!-- Eyebrow pill -->
-  <rect x="34" y="28" width="292" height="24" rx="12" fill="#1C2533" stroke="#2A3648" stroke-width="1"/>
-  <circle cx="48" cy="40" r="3.8" fill="#5EEAD4"/>
-  <text x="60" y="44" font-family="'JetBrains Mono', 'Cascadia Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace" font-size="10.2" font-weight="600" letter-spacing="0.8" fill="#C2CCD6">MACHINE LEARNING &amp; APPLIED AI</text>
+  <rect x="34" y="60" width="292" height="24" rx="12" fill="#1C2533" stroke="#2A3648" stroke-width="1"/>
+  <circle cx="48" cy="72" r="3.8" fill="#5EEAD4"/>
+  <text x="60" y="76" font-family="'JetBrains Mono', 'Cascadia Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace" font-size="10.2" font-weight="600" letter-spacing="0.8" fill="#C2CCD6">MACHINE LEARNING &amp; APPLIED AI</text>
 
   <!-- Primary identity -->
-  <text x="34" y="94" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Inter', Roboto, Helvetica, Arial, sans-serif" font-size="34" font-weight="800" letter-spacing="-0.6" fill="#F0F6FC">D Venkata Abhishek</text>
-  <text x="34" y="120" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Inter', Roboto, Helvetica, Arial, sans-serif" font-size="13.5" font-weight="600" fill="#38BDF8">B.E. Computer Science &amp; Engineering · BMSIT&amp;M, Bengaluru<tspan font-family="'JetBrains Mono', 'Cascadia Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace" font-size="12" fill="#98A4B3"> · 9.5 CGPA ('29)</tspan></text>
+  <text x="34" y="132" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Inter', Roboto, Helvetica, Arial, sans-serif" font-size="35" font-weight="800" letter-spacing="-0.6" fill="#F0F6FC">D Venkata Abhishek</text>
+  <text x="34" y="160" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Inter', Roboto, Helvetica, Arial, sans-serif" font-size="13.5" font-weight="600" fill="#38BDF8">B.E. Computer Science &amp; Engineering · BMSIT&amp;M, Bengaluru<tspan font-family="'JetBrains Mono', 'Cascadia Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace" font-size="12" fill="#98A4B3"> · 9.5 CGPA ('29)</tspan></text>
+  <line x1="34" y1="181" x2="106" y2="181" stroke="#2A3648" stroke-width="1.5"/>
 
   <!-- Evidence-driven thesis -->
-  <text x="34" y="156" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Inter', Roboto, Helvetica, Arial, sans-serif" font-size="13.5" fill="#C2CCD6">Building multimodal deepfake forensics, medical computer vision,</text>
-  <text x="34" y="177" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Inter', Roboto, Helvetica, Arial, sans-serif" font-size="13.5" fill="#C2CCD6">RAG/NLI claim verification, and policy-gated local MCP agents —</text>
-  <text x="34" y="198" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Inter', Roboto, Helvetica, Arial, sans-serif" font-size="13.5" fill="#C2CCD6">calibrated and benchmarked rigorously on unseen held-out data.</text>
-
-  <!-- Benchmark chips -->
-  <g transform="translate(34, 232)"><rect x="0" y="0" width="122" height="54" rx="8" fill="#132F44" stroke="#38BDF8" stroke-opacity="0.35" stroke-width="1"/><text x="11" y="23" font-family="'JetBrains Mono', 'Cascadia Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace" font-size="13.5" font-weight="700" fill="#38BDF8">0.994 AUROC</text><text x="11" y="41" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Inter', Roboto, Helvetica, Arial, sans-serif" font-size="10.2" fill="#C2CCD6">Verity AI Forensics</text></g><g transform="translate(166, 232)"><rect x="0" y="0" width="122" height="54" rx="8" fill="#202547" stroke="#A5B4FC" stroke-opacity="0.35" stroke-width="1"/><text x="11" y="23" font-family="'JetBrains Mono', 'Cascadia Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace" font-size="13.5" font-weight="700" fill="#A5B4FC">0.705 F1</text><text x="11" y="41" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Inter', Roboto, Helvetica, Arial, sans-serif" font-size="10.2" fill="#C2CCD6">ViT-B/16 HAM10000</text></g><g transform="translate(294, 232)"><rect x="0" y="0" width="122" height="54" rx="8" fill="#123536" stroke="#5EEAD4" stroke-opacity="0.35" stroke-width="1"/><text x="11" y="23" font-family="'JetBrains Mono', 'Cascadia Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace" font-size="13.5" font-weight="700" fill="#5EEAD4">E5 + BART</text><text x="11" y="41" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Inter', Roboto, Helvetica, Arial, sans-serif" font-size="10.2" fill="#C2CCD6">Multi-source NLI</text></g><g transform="translate(418, 232)"><rect x="0" y="0" width="122" height="54" rx="8" fill="#362912" stroke="#FBBF24" stroke-opacity="0.35" stroke-width="1"/><text x="11" y="23" font-family="'JetBrains Mono', 'Cascadia Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace" font-size="13.5" font-weight="700" fill="#FBBF24">2nd Place</text><text x="11" y="41" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Inter', Roboto, Helvetica, Arial, sans-serif" font-size="10.2" fill="#C2CCD6">ARGONYX · Pengu AI</text></g>
+  <text x="34" y="206" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Inter', Roboto, Helvetica, Arial, sans-serif" font-size="13.8" fill="#C2CCD6">Building multimodal deepfake forensics, medical computer vision,</text>
+  <text x="34" y="228" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Inter', Roboto, Helvetica, Arial, sans-serif" font-size="13.8" fill="#C2CCD6">RAG/NLI claim verification, and policy-gated local MCP agents —</text>
+  <text x="34" y="250" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Inter', Roboto, Helvetica, Arial, sans-serif" font-size="13.8" fill="#C2CCD6">calibrated and benchmarked rigorously on unseen held-out data.</text>
 
   <!-- Isometric 3D Observatory Stack -->
   <line x1="684.0" y1="190.0" x2="599.2" y2="235.1" stroke="#222D3D" stroke-width="1"/><line x1="684.0" y1="190.0" x2="768.8" y2="235.1" stroke="#222D3D" stroke-width="1"/><line x1="705.2" y1="201.3" x2="620.4" y2="246.4" stroke="#222D3D" stroke-width="1"/><line x1="662.8" y1="201.3" x2="747.6" y2="246.4" stroke="#222D3D" stroke-width="1"/><line x1="726.4" y1="212.6" x2="641.6" y2="257.7" stroke="#222D3D" stroke-width="1"/><line x1="641.6" y1="212.6" x2="726.4" y2="257.7" stroke="#222D3D" stroke-width="1"/><line x1="747.6" y1="223.8" x2="662.8" y2="269.0" stroke="#222D3D" stroke-width="1"/><line x1="620.4" y1="223.8" x2="705.2" y2="269.0" stroke="#222D3D" stroke-width="1"/>
@@ -63,5 +61,5 @@
 
   <!-- Live telemetry footer inside right chamber -->
   <line x1="574" y1="271" x2="888" y2="271" stroke="#2A3648" stroke-width="1"/>
-  <text x="574" y="288" font-family="'JetBrains Mono', 'Cascadia Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace" font-size="10" fill="#98A4B3">LIVE TELEMETRY: 26 REPOS · 231 CONTRIBS/YR</text>
+  <text x="574" y="288" font-family="'JetBrains Mono', 'Cascadia Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace" font-size="10" fill="#98A4B3">LIVE TELEMETRY: 27 REPOS · 234 CONTRIBS/YR</text>
 </svg>
