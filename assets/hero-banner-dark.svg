@@ -61,5 +61,5 @@
 
   <!-- Live telemetry footer inside right chamber -->
   <line x1="574" y1="271" x2="888" y2="271" stroke="#2A3648" stroke-width="1"/>
-  <text x="574" y="288" font-family="'JetBrains Mono', 'Cascadia Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace" font-size="10" fill="#98A4B3">LIVE TELEMETRY: 27 REPOS · 234 CONTRIBS/YR</text>
+  <text x="574" y="288" font-family="'JetBrains Mono', 'Cascadia Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace" font-size="10" fill="#98A4B3">LIVE TELEMETRY: 27 REPOS · 235 CONTRIBS/YR</text>
 </svg>

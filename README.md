@@ -96,9 +96,9 @@
 | `Sep 2026` | **16** | `4 days` | `6 / day` | `███` | Active |
 | `Oct 2026` | **23** | `11 days` | `7 / day` | `█████` | Active |
 | `Nov 2026` | **78** | `19 days` | `15 / day` | `████████████████` | Peak Sprint |
-| `Dec 2026` | **37** | `8 days` | `10 / day` | `███████` | MTD (15/31d · ~76 pace) |
+| `Dec 2026` | **38** | `8 days` | `10 / day` | `████████` | MTD (15/31d · ~79 pace) |
 
-> **Live Summary (`2026-12-15`):** **234** contributions over the past 365 days across **70** active coding days · **27** public repositories (**24** original) · **13** total stars · **149** contributions (**63.7%**) concentrated in the last 90 days.
+> **Live Summary (`2026-12-15`):** **235** contributions over the past 365 days across **70** active coding days · **27** public repositories (**24** original) · **13** total stars · **150** contributions (**63.8%**) concentrated in the last 90 days.
 </details>
 <!-- LIVE-TELEMETRY:END -->
 
