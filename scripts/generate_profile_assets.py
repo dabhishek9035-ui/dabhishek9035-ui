@@ -578,7 +578,7 @@ def render_hero_banner(metrics: Dict[str, Any], t: Dict[str, Any]) -> str:
         grid_lines.append(f'<line x1="{p1[0]:.1f}" y1="{p1[1]:.1f}" x2="{p2[0]:.1f}" y2="{p2[1]:.1f}" stroke="{t["grid"]}" stroke-width="1"/>')
         grid_lines.append(f'<line x1="{q1[0]:.1f}" y1="{q1[1]:.1f}" x2="{q2[0]:.1f}" y2="{q2[1]:.1f}" stroke="{t["grid"]}" stroke-width="1"/>')
 
-    # Tier 1 (Base): Multi-Horizon Forecasting (BASINSHIFT)
+    # Tier 1 (Base): Multimodal Forensics (Verity)
     iso_layers.append(draw_iso_slab(ox, oy, 8, 8, 0, 76, 76, 15, t["iso_cyan"], shadow_color=t["shadow"], shadow_opacity=0.45))
     # Vertical data conduit pillars between Tier 1 & Tier 2
     iso_layers.append(draw_iso_slab(ox, oy, 38, 38, 15, 16, 16, 19, t["bar_zero"]))
@@ -588,17 +588,17 @@ def render_hero_banner(metrics: Dict[str, Any], t: Dict[str, Any]) -> str:
     # Tier 3: Evidence Retrieval & NLI (E5 + BART)
     iso_layers.append(draw_iso_slab(ox, oy, 18, 18, 67, 56, 56, 14, t["iso_teal"]))
     iso_layers.append(draw_iso_slab(ox, oy, 39, 39, 81, 14, 14, 19, t["bar_zero"]))
-    # Tier 4 (Apex): Dual-Memory Recurrent RL (797K PPO)
+    # Tier 4 (Apex): Policy-Gated Local MCP Agent (Pengu)
     iso_layers.append(draw_iso_slab(ox, oy, 23, 23, 100, 46, 46, 16, t["iso_amber"]))
     # Core neural landmark beacon on apex
     iso_layers.append(draw_iso_slab(ox, oy, 38, 38, 116, 16, 16, 11, t["iso_cyan"]))
 
     # Leader callouts anchored cleanly to the right edge of each isometric tier
     tiers_meta = [
-        (iso_pt(ox, oy, 69, 23, 110), 758, 58, "797K PPO RL", "64-slot landmark memory", t["amber"]),
+        (iso_pt(ox, oy, 69, 23, 110), 758, 58, "PENGU MCP AGENT", "Tauri · Policy-gated tools", t["amber"]),
         (iso_pt(ox, oy, 74, 18, 76), 758, 108, "RAG + BART NLI", "Wiki / arXiv verifier", t["teal"]),
         (iso_pt(ox, oy, 79, 13, 43), 758, 158, "ViT-B/16 vs CNN", "0.705 F1 · DermaScan", t["indigo"]),
-        (iso_pt(ox, oy, 84, 8, 10), 758, 208, "BASINSHIFT", "13,043 river basins", t["cyan"]),
+        (iso_pt(ox, oy, 84, 8, 10), 758, 208, "VERITY FORENSICS", "0.994 AUROC · SigLIP2+SRM", t["cyan"]),
     ]
     callouts = []
     for (ax, ay), lx, ly, title, sub, col in tiers_meta:
@@ -617,10 +617,10 @@ def render_hero_banner(metrics: Dict[str, Any], t: Dict[str, Any]) -> str:
 
     # 4 Benchmark chips at bottom left
     chips = [
-        (34, "-24.8% MAE", "3,256 unseen basins", t["cyan"], t["cyan_soft"]),
+        (34, "0.994 AUROC", "Verity AI Forensics", t["cyan"], t["cyan_soft"]),
         (166, "0.705 F1", "ViT-B/16 HAM10000", t["indigo"], t["indigo_soft"]),
         (294, "E5 + BART", "Multi-source NLI", t["teal"], t["teal_soft"]),
-        (418, "2nd Place", "ARGONYX Hackathon", t["amber"], t["amber_soft"]),
+        (418, "2nd Place", "ARGONYX · Pengu AI", t["amber"], t["amber_soft"]),
     ]
     chip_svg = []
     for cx, metric_txt, sub_txt, fg, bg in chips:
@@ -660,9 +660,9 @@ def render_hero_banner(metrics: Dict[str, Any], t: Dict[str, Any]) -> str:
   <text x="34" y="120" font-family="{FONT_SANS}" font-size="13.5" font-weight="600" fill="{t['cyan']}">B.E. Computer Science &amp; Engineering · BMSIT&amp;M, Bengaluru<tspan font-family="{FONT_MONO}" font-size="12" fill="{t['ink_muted']}"> · 9.5 CGPA ('29)</tspan></text>
 
   <!-- Evidence-driven thesis -->
-  <text x="34" y="156" font-family="{FONT_SANS}" font-size="13.5" fill="{t['ink_sec']}">Building time-series forecasting, computer vision, RAG/NLI verification,</text>
-  <text x="34" y="177" font-family="{FONT_SANS}" font-size="13.5" fill="{t['ink_sec']}">and zero-shot reinforcement learning models — rigorously benchmarked</text>
-  <text x="34" y="198" font-family="{FONT_SANS}" font-size="13.5" fill="{t['ink_sec']}">against persistence &amp; transfer baselines on unseen held-out data.</text>
+  <text x="34" y="156" font-family="{FONT_SANS}" font-size="13.5" fill="{t['ink_sec']}">Building multimodal deepfake forensics, medical computer vision,</text>
+  <text x="34" y="177" font-family="{FONT_SANS}" font-size="13.5" fill="{t['ink_sec']}">RAG/NLI claim verification, and policy-gated local MCP agents —</text>
+  <text x="34" y="198" font-family="{FONT_SANS}" font-size="13.5" fill="{t['ink_sec']}">calibrated and benchmarked rigorously on unseen held-out data.</text>
 
   <!-- Benchmark chips -->
   {"".join(chip_svg)}
@@ -1126,12 +1126,12 @@ def render_project_card(
     # Mini domain-specific isometric 3D figure in top-right corner (x: 356..430, y: 18..86)
     mini_art = []
     ox, oy = 394.0, 56.0
-    if slug == "basinshift":
-        # Stepped hydrological catchment terrain + 1/3/5-day forecast horizon prisms
+    if slug == "verity":
+        # Dual-modality forensic scanner: Image (SigLIP2+SRM) & Text (DeBERTa+Stylometrics) feeding calibrated verdict prism
         mini_art.append(draw_iso_slab(ox, oy, 0, 0, 0, 34, 34, 6, t["bar_zero"]))
-        mini_art.append(draw_iso_slab(ox, oy, 3, 20, 6, 8, 10, 10, t["iso_indigo"]))
-        mini_art.append(draw_iso_slab(ox, oy, 13, 13, 6, 8, 10, 17, iso_c))
-        mini_art.append(draw_iso_slab(ox, oy, 23, 6, 6, 8, 10, 25, t["iso_teal"]))
+        mini_art.append(draw_iso_slab(ox, oy, 3, 18, 6, 13, 13, 11, t["iso_indigo"]))
+        mini_art.append(draw_iso_slab(ox, oy, 18, 3, 6, 13, 13, 11, t["iso_teal"]))
+        mini_art.append(draw_iso_slab(ox, oy, 10, 10, 19, 15, 15, 13, iso_c))
     elif slug == "skinlesion":
         # 2x2 ViT image patch token grid feeding elevated transformer classification head
         mini_art.append(draw_iso_slab(ox, oy, 2, 2, 0, 14, 14, 7, t["iso_cyan"]))
@@ -1146,10 +1146,11 @@ def render_project_card(
         mini_art.append(draw_iso_slab(ox, oy, 22, 0, 0, 11, 11, 8, t["iso_cyan"]))
         mini_art.append(draw_iso_slab(ox, oy, 8, 8, 15, 18, 18, 14, iso_c))
     else:
-        # 4-stage curriculum corridor + glowing 64-slot landmark memory core
-        mini_art.append(draw_iso_slab(ox, oy, 0, 0, 0, 34, 34, 7, t["bar_zero"]))
-        mini_art.append(draw_iso_slab(ox, oy, 4, 4, 7, 11, 26, 11, t["iso_indigo"]))
-        mini_art.append(draw_iso_slab(ox, oy, 17, 17, 7, 14, 14, 21, iso_c))
+        # Policy-gated MCP hub: isolated context capsules bridged through approval gate core
+        mini_art.append(draw_iso_slab(ox, oy, 0, 0, 0, 34, 34, 6, t["bar_zero"]))
+        mini_art.append(draw_iso_slab(ox, oy, 2, 20, 6, 10, 10, 10, t["iso_cyan"]))
+        mini_art.append(draw_iso_slab(ox, oy, 20, 2, 6, 10, 10, 10, t["iso_teal"]))
+        mini_art.append(draw_iso_slab(ox, oy, 10, 10, 8, 15, 15, 20, iso_c))
 
     # Render tech tags along bottom
     tags_svg = []
@@ -1240,14 +1241,14 @@ def generate_all(use_cache_only: bool = False) -> None:
 
     flagship_specs = [
         (
-            "basinshift",
-            "HYDROLOGY FORECASTING · CARAVAN V1.6",
-            "BASINSHIFT",
-            "Hackoween-TLE",
-            "▼ 24.8% 5-day MAE vs. persistence (0.877 → 0.659 mm/day)",
-            "Trained CatBoost residual models across 13,043 river basins",
-            "for 1/3/5-day streamflow; evaluated on 3,256 unseen basins.",
-            ["Python", "CatBoost", "pandas", "Caravan"],
+            "verity",
+            "MULTIMODAL FORENSICS · IMAGE & DOC AI",
+            "Verity — Deepfake Analyser",
+            "deep_fake_and_ai_content_detecter",
+            "0.994 Image AUROC (96.5% Acc) · 0.972 Text AUROC",
+            "Local SigLIP 2 ViT-B/16 + SRM/FFT image forensics & DeBERTa-v3",
+            "+ 16-dim stylometrics scanning images, PDF, DOCX & PPTX offline.",
+            ["PyTorch", "SigLIP 2", "DeBERTa-v3", "FastAPI"],
             "cyan",
         ),
         (
@@ -1273,14 +1274,14 @@ def generate_all(use_cache_only: bool = False) -> None:
             "teal",
         ),
         (
-            "vizdoom",
-            "REINFORCEMENT LEARNING · ZERO-SHOT NAVIGATION",
-            "ViZDoom Learning Agent",
-            "doom_RL_Model",
-            "797K-Param Recurrent PPO · 64-Slot Landmark Memory",
-            "Trained across a 4-stage procedural map curriculum to clear",
-            "held-out Freedoom 2 Skill-3 levels zero-shot from ego sensors.",
-            ["PyTorch", "Gymnasium", "ViZDoom", "PPO"],
+            "pengu",
+            "POLICY-GATED AGENT · TAURI & MCP STDIO",
+            "Pengu — Desktop MCP Agent",
+            "wHACKiest_team_abhiviraam",
+            "MCP Stdio Tooling · Context Capsules · Ollama Privacy Mode",
+            "React/Tauri desktop companion & Node agent gating Chrome,",
+            "Gmail & scoped local files behind exact-action approvals.",
+            ["TypeScript", "Tauri/Rust", "MCP", "Ollama"],
             "amber",
         ),
     ]
