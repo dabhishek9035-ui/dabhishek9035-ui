@@ -10,8 +10,7 @@
 
 **Bengaluru, Karnataka, India** &nbsp;·&nbsp;
 [dabhishek9035@gmail.com](mailto:dabhishek9035@gmail.com) &nbsp;·&nbsp;
-[LinkedIn — d-abhishek-ui](https://www.linkedin.com/in/d-abhishek-ui) &nbsp;·&nbsp;
-[Live Demo — Visual OS Academy ↗](https://os-academy-blush.vercel.app)
+[LinkedIn — d-abhishek-ui](https://www.linkedin.com/in/d-abhishek-ui)
 
 </div>
 
