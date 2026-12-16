@@ -26,7 +26,7 @@
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="./profile/cards/stats-dark.svg" />
     <source media="(prefers-color-scheme: light)" srcset="./profile/cards/stats-light.svg" />
-    <img alt="GitHub Stats — Commits, PRs, Issues, Stars, and Repositories" src="./profile/cards/stats-light.svg" width="49%" />
+    <img alt="GitHub Stats — Commits, PRs, Stars, and Repositories" src="./profile/cards/stats-light.svg" width="49%" />
   </picture>
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="./profile/cards/languages-dark.svg" />

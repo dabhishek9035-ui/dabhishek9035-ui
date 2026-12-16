@@ -918,23 +918,23 @@ async function renderStatsCard(ghData, mode, pal, fonts) {
   const stats = [
     { label: "COMMITS", value: ghData.commits || 0 },
     { label: "PRS", value: ghData.pullRequests || 0 },
-    { label: "ISSUES", value: ghData.issues || 0 },
     { label: "STARS", value: ghData.stars || 0 },
     { label: "REPOS", value: ghData.repos || 0 }
   ];
 
   const maxVal = Math.max(10, ...stats.map((s) => s.value));
   const maxRows = 10;
+  const colsPerTower = 4;
   const bSize = 14;
   const bGap = 3.5;
-  const bPitch = bSize + bGap; // 17.5px per row; 3 cols wide -> 49px wide tower
+  const bPitch = bSize + bGap; // 17.5px per row; 4 cols wide -> 66.5px wide tower
   const baseY = 296;
-  const slotW = (W - 72) / stats.length; // 111.6px per tower
+  const slotW = (W - 72) / stats.length;
 
   const towersSvg = [];
   stats.forEach((st, tIdx) => {
     const centerX = 36 + tIdx * slotW + slotW / 2;
-    const towerW = 3 * bSize + 2 * bGap; // 49
+    const towerW = colsPerTower * bSize + (colsPerTower - 1) * bGap;
     const tx0 = centerX - towerW / 2;
 
     let rows = 1;
@@ -946,7 +946,7 @@ async function renderStatsCard(ghData, mode, pal, fonts) {
     // Background ghost guide slots (10 rows of faint empty squares)
     for (let r = 0; r < maxRows; r++) {
       const by = baseY - (r + 1) * bPitch;
-      for (let c = 0; c < 3; c++) {
+      for (let c = 0; c < colsPerTower; c++) {
         towersSvg.push(
           `<rect x="${(tx0 + c * bPitch).toFixed(1)}" y="${by.toFixed(1)}" width="${bSize}" height="${bSize}" rx="3" fill="${pal.squares[0]}" fill-opacity="0.45"/>`
         );
@@ -961,12 +961,9 @@ async function renderStatsCard(ghData, mode, pal, fonts) {
           ? 1
           : Math.min(4, 2 + Math.floor((r / Math.max(1, rows - 1)) * 2.4));
       const wave = Math.min(19, tIdx * 2 + r);
-      const rowRects = [0, 1, 2]
-        .map(
-          (c) =>
-            `<rect x="${(tx0 + c * bPitch).toFixed(1)}" y="${by.toFixed(1)}" width="${bSize}" height="${bSize}" rx="3" fill="${pal.squares[shadeIdx]}"/>`
-        )
-        .join("");
+      const rowRects = Array.from({ length: colsPerTower }, (_, c) =>
+        `<rect x="${(tx0 + c * bPitch).toFixed(1)}" y="${by.toFixed(1)}" width="${bSize}" height="${bSize}" rx="3" fill="${pal.squares[shadeIdx]}"/>`
+      ).join("");
       towersSvg.push(`<g class="tw${wave}">${rowRects}</g>`);
     }
 
@@ -1003,7 +1000,7 @@ async function renderStatsCard(ghData, mode, pal, fonts) {
     width: W,
     height: H,
     title: `GitHub Stats — ${stats.map((s) => `${s.label}: ${s.value}`).join(", ")}`,
-    desc: "Stacked square block towers showing GitHub commits, PRs, issues, stars, and repositories on a logarithmic scale.",
+    desc: "Stacked square block towers showing GitHub commits, PRs, stars, and repositories on a logarithmic scale.",
     css,
     body,
     ...fonts
@@ -1677,7 +1674,7 @@ function buildReadme(config) {
     `<p align="center">\n  ${pictureTag("header", `${config.fullName || config.shortName} — ${config.role} (${config.location})`, "100%").replaceAll("\n", "\n  ")}\n</p>`,
     `<p align="center">\n  ${pictureTag("about", `About ${config.shortName} — git log commit history`, "100%").replaceAll("\n", "\n  ")}\n</p>`,
     `<p align="center">\n  ${pictureTag("stack", `Tech Stack — ${(config.stack || []).join(", ")}`, "100%").replaceAll("\n", "\n  ")}\n</p>`,
-    `<p align="center">\n  ${pictureTag("stats", "GitHub Stats — Commits, PRs, Issues, Stars, and Repositories", "49%").replaceAll("\n", "\n  ")}\n  ${pictureTag("languages", "Top Languages — 10x10 Percentage Square Grid", "49%").replaceAll("\n", "\n  ")}\n</p>`,
+    `<p align="center">\n  ${pictureTag("stats", "GitHub Stats — Commits, PRs, Stars, and Repositories", "49%").replaceAll("\n", "\n  ")}\n  ${pictureTag("languages", "Top Languages — 10x10 Percentage Square Grid", "49%").replaceAll("\n", "\n  ")}\n</p>`,
     `<p align="center">\n  ${pictureTag("streak", "GitHub Contribution Graph and Longest Streak", "100%").replaceAll("\n", "\n  ")}\n</p>`,
     `<p align="center">\n  ${pictureTag("projects-heading", "Featured Projects", "100%").replaceAll("\n", "\n  ")}\n</p>`,
     ...projectRows,
