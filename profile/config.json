@@ -1,0 +1,109 @@
+{
+  "username": "dabhishek9035-ui",
+  "shortName": "ABHISHEK",
+  "fullName": "D Venkata Abhishek",
+  "role": "Machine Learning & Applied AI · Forensics, Vision, RAG & Local Agents",
+  "location": "Bengaluru, India",
+  "photo": "profile/photo.jpg",
+  "about": [
+    {
+      "message": "ship Verity offline multimodal deepfake & document AI forensics",
+      "date": "today"
+    },
+    {
+      "message": "build Pengu policy-gated Windows MCP desktop agent with Tauri",
+      "date": "this week"
+    },
+    {
+      "message": "benchmark ViT-B/16 vs ResNet-50 on HAM10000 & win 2nd @ ARGONYX",
+      "date": "last month"
+    },
+    {
+      "message": "start B.E. CSE @ BMSIT&M (9.5 CGPA) & applied AI systems track",
+      "date": "2025"
+    }
+  ],
+  "stack": [
+    "Python",
+    "PyTorch",
+    "TensorFlow",
+    "scikit-learn",
+    "Hugging Face",
+    "Pandas",
+    "NumPy",
+    "TypeScript",
+    "React",
+    "Tauri",
+    "Node.js",
+    "FastAPI",
+    "Flask",
+    "Streamlit",
+    "SQLite",
+    "Git"
+  ],
+  "projects": [
+    {
+      "name": "Verity — Deepfake Analyser",
+      "link": "https://github.com/dabhishek9035-ui/deep_fake_and_ai_content_detecter",
+      "description": "Local SigLIP 2 + SRM/FFT image & DeBERTa-v3 text AI forensics (0.994 AUROC).",
+      "language": "Python",
+      "tags": ["SigLIP-2", "DeBERTa-v3", "FastAPI"]
+    },
+    {
+      "name": "Skin Lesion ViT vs. CNN",
+      "link": "https://github.com/dabhishek9035-ui/CNN-vs-Visual_Transformer",
+      "description": "Leak-free HAM10000 benchmark comparing ViT-B/16 (0.705 F1) & ResNet-50 + DermaScan.",
+      "language": "Python",
+      "tags": ["PyTorch", "ViT-B/16", "Flask"]
+    },
+    {
+      "name": "LLM Claim Verifier",
+      "link": "https://github.com/dabhishek9035-ui/Hallucination-detecter-RAG",
+      "description": "Verifies LLM claims against Wikipedia, arXiv & web via E5 ranking and BART NLI.",
+      "language": "Python",
+      "tags": ["RAG", "BART-MNLI", "Streamlit"]
+    },
+    {
+      "name": "Pengu — Desktop MCP Agent",
+      "link": "https://github.com/dabhishek9035-ui/wHACKiest_team_abhiviraam",
+      "description": "Policy-gated React/Tauri Windows companion running Chrome, Gmail & local MCP tools.",
+      "language": "TypeScript",
+      "tags": ["Tauri", "MCP", "Ollama"]
+    }
+  ],
+  "links": [
+    {
+      "label": "GitHub",
+      "icon": "github",
+      "url": "https://github.com/dabhishek9035-ui"
+    },
+    {
+      "label": "LinkedIn",
+      "icon": "linkedin",
+      "url": "https://www.linkedin.com/in/d-abhishek-ui"
+    },
+    {
+      "label": "Email",
+      "icon": "email",
+      "url": "mailto:dabhishek9035@gmail.com"
+    }
+  ],
+  "colours": {
+    "light": {
+      "card": "#F0F8FC",
+      "border": "#CBE2F0",
+      "text": "#071A26",
+      "secondaryText": "#43667D",
+      "squares": ["#DDEEF8", "#A5DDF9", "#47BDF5", "#0284C7", "#064C75"],
+      "portrait": ["#C6E8FA", "#93D5F7", "#55BCF3", "#189EE0", "#027BB8", "#065683", "#04324E"]
+    },
+    "dark": {
+      "card": "#070E14",
+      "border": "#162B3D",
+      "text": "#EAF6FC",
+      "secondaryText": "#82A6BF",
+      "squares": ["#0E1D2A", "#0B3B59", "#086D96", "#00A8E8", "#67F0FF"],
+      "portrait": ["#0C293D", "#0E3F5E", "#0C5B85", "#087DB0", "#03A4DE", "#33D1F7", "#8AF6FF"]
+    }
+  }
+}

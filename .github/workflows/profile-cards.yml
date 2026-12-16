@@ -1,0 +1,58 @@
+name: Build Animated Profile SVG Cards
+
+on:
+  schedule:
+    - cron: "0 0 * * *"
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - "profile/**"
+      - "!profile/cards/**"
+      - "package.json"
+      - "package-lock.json"
+      - ".github/workflows/profile-cards.yml"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: profile-cards
+  cancel-in-progress: true
+
+jobs:
+  build-cards:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Install exact dependencies
+        run: npm ci
+
+      - name: Fetch live GitHub GraphQL data
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: node profile/fetch.mjs
+
+      - name: Render light and dark animated SVG cards & README
+        run: node profile/render.mjs
+
+      - name: Commit updated cards if changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add profile/cards/*.svg README.md
+          if git diff --staged --quiet; then
+            echo "Everything up-to-date — no card changes to commit."
+          else
+            git commit -m "chore(profile): refresh animated SVG cards"
+            git push
+          fi
