@@ -358,14 +358,86 @@ function renderIcon24(name, x, y, size, color) {
 }
 
 // ---------------------------------------------------------------------------
-// Photo -> 40x40 Face Portrait Grid via sharp
+// Photo -> Automatic Face Crop + 40x40 Face Portrait Grid via sharp
 // ---------------------------------------------------------------------------
+async function detectFaceCrop(fullPath) {
+  const meta = await sharp(fullPath).rotate().metadata();
+  const W = meta.width || 400;
+  const H = meta.height || 400;
+
+  const S = 160;
+  const { data } = await sharp(fullPath)
+    .rotate()
+    .resize(S, S, { fit: "fill" })
+    .removeAlpha()
+    .raw()
+    .toBuffer({ resolveWithObject: true });
+
+  const skinPts = [];
+  // Restrict search to central head zone so peripheral warm streetlamps/objects don't pull the crop
+  for (let y = Math.floor(S * 0.10); y < Math.floor(S * 0.68); y++) {
+    for (let x = Math.floor(S * 0.25); x < Math.floor(S * 0.75); x++) {
+      const idx = (y * S + x) * 3;
+      const r = data[idx];
+      const g = data[idx + 1];
+      const b = data[idx + 2];
+      const cb = 128 - 0.168736 * r - 0.331264 * g + 0.5 * b;
+      const cr = 128 + 0.5 * r - 0.418688 * g - 0.081312 * b;
+      if (
+        r > 75 &&
+        g > 40 &&
+        b > 25 &&
+        r > g &&
+        r > b &&
+        r - Math.min(g, b) > 18 &&
+        cb >= 77 &&
+        cb <= 130 &&
+        cr >= 134 &&
+        cr <= 178
+      ) {
+        skinPts.push([x, y]);
+      }
+    }
+  }
+
+  if (skinPts.length < 40) return null;
+
+  const xs = skinPts.map((p) => p[0]).sort((a, b) => a - b);
+  const ys = skinPts.map((p) => p[1]).sort((a, b) => a - b);
+  const x0 = (xs[Math.floor(xs.length * 0.03)] / S) * W;
+  const x1 = (xs[Math.floor(xs.length * 0.97)] / S) * W;
+  const y0 = (ys[Math.floor(ys.length * 0.03)] / S) * H;
+  const y1 = (ys[Math.floor(ys.length * 0.92)] / S) * H;
+
+  const faceW = x1 - x0;
+  const faceH = y1 - y0;
+  if (faceW <= W * 0.08) return null;
+
+  const cx = (x0 + x1) / 2;
+  const side = Math.min(W, H, Math.round(Math.max(faceW * 2.05, faceH * 1.55)));
+  const top = Math.max(0, Math.min(H - side, Math.round(y0 - side * 0.27)));
+  const left = Math.max(0, Math.min(W - side, Math.round(cx - side / 2)));
+  return { left, top, width: side, height: side };
+}
+
 async function loadPortraitGrid40(photoRelPath) {
   const fullPath = path.resolve(ROOT_DIR, photoRelPath);
   const N = 40;
-  const { data } = await sharp(fullPath)
-    .rotate()
-    .resize(N, N, { fit: "cover", position: "attention" })
+  const crop = await detectFaceCrop(fullPath);
+
+  let pipeline = sharp(fullPath).rotate();
+  if (crop) {
+    pipeline = pipeline.extract(crop);
+  }
+
+  const midBuf = await pipeline
+    .resize(120, 120, { fit: "cover", position: "attention" })
+    .sharpen({ sigma: 0.95, m1: 1.3, m2: 1.8 })
+    .png()
+    .toBuffer();
+
+  const { data } = await sharp(midBuf)
+    .resize(N, N, { kernel: sharp.kernel.lanczos3 })
     .removeAlpha()
     .raw()
     .toBuffer({ resolveWithObject: true });
@@ -375,36 +447,32 @@ async function loadPortraitGrid40(photoRelPath) {
     return [data[idx], data[idx + 1], data[idx + 2]];
   };
 
-  // Estimate plain background colour from outer corners
-  const cornerCoords = [
+  // Sample outer top border seeds to characterize plain/studio background
+  const seeds = [
     [0, 0],
     [N - 1, 0],
-    [0, 4],
-    [N - 1, 4]
+    [0, 3],
+    [N - 1, 3],
+    [Math.floor(N * 0.15), 0],
+    [Math.floor(N * 0.85), 0]
   ];
-  let bgR = 0,
-    bgG = 0,
-    bgB = 0;
-  for (const [cx, cy] of cornerCoords) {
-    const [r, g, b] = rgbAt(cx, cy);
-    bgR += r;
-    bgG += g;
-    bgB += b;
-  }
-  bgR /= cornerCoords.length;
-  bgG /= cornerCoords.length;
-  bgB /= cornerCoords.length;
+  const seedRgbs = seeds.map(([sx, sy]) => rgbAt(sx, sy));
+  const avgR = seedRgbs.reduce((a, c) => a + c[0], 0) / seedRgbs.length;
+  const avgG = seedRgbs.reduce((a, c) => a + c[1], 0) / seedRgbs.length;
+  const avgB = seedRgbs.reduce((a, c) => a + c[2], 0) / seedRgbs.length;
 
-  const colorDist = (r, g, b) => Math.hypot(r - bgR, g - bgG, b - bgB);
+  const distToSeed = (r, g, b) =>
+    Math.min(...seedRgbs.map(([sr, sg, sb]) => Math.hypot(r - sr, g - sg, b - sb)));
+  const distAvg = (r, g, b) => Math.hypot(r - avgR, g - avgG, b - avgB);
 
-  // Border-seeded flood fill to isolate plain exterior background without punching holes inside the face
+  // Gradient-tolerant border flood fill (isolates plain/vignetted studio backdrop without punching holes in the face)
   const isBg = new Uint8Array(N * N);
   const queue = [];
   const trySeed = (x, y) => {
     const i = y * N + x;
     if (isBg[i]) return;
     const [r, g, b] = rgbAt(x, y);
-    if (colorDist(r, g, b) <= 38) {
+    if (distToSeed(r, g, b) <= 34 || distAvg(r, g, b) <= 38) {
       isBg[i] = 1;
       queue.push([x, y]);
     }
@@ -420,6 +488,7 @@ async function loadPortraitGrid40(photoRelPath) {
 
   while (queue.length > 0) {
     const [cx, cy] = queue.shift();
+    const [cr, cg, cb] = rgbAt(cx, cy);
     for (const [dx, dy] of [
       [1, 0],
       [-1, 0],
@@ -431,8 +500,10 @@ async function loadPortraitGrid40(photoRelPath) {
       if (nx >= 0 && nx < N && ny >= 0 && ny < N) {
         const ni = ny * N + nx;
         if (!isBg[ni]) {
-          const [r, g, b] = rgbAt(nx, ny);
-          if (colorDist(r, g, b) <= 38) {
+          const [nr, ng, nb] = rgbAt(nx, ny);
+          const stepDist = Math.hypot(nr - cr, ng - cg, nb - cb);
+          const globalDist = Math.min(distToSeed(nr, ng, nb), distAvg(nr, ng, nb));
+          if (stepDist <= 18 && globalDist <= 46) {
             isBg[ni] = 1;
             queue.push([nx, ny]);
           }
@@ -455,8 +526,8 @@ async function loadPortraitGrid40(photoRelPath) {
   }
 
   fgLums.sort((a, b) => a - b);
-  const lo = fgLums.length ? fgLums[Math.floor(fgLums.length * 0.04)] : 0.1;
-  const hi = fgLums.length ? fgLums[Math.floor(fgLums.length * 0.96)] : 0.9;
+  const lo = fgLums.length ? fgLums[Math.floor(fgLums.length * 0.05)] : 0.08;
+  const hi = fgLums.length ? fgLums[Math.floor(fgLums.length * 0.96)] : 0.92;
   const span = Math.max(0.05, hi - lo);
 
   // grid[y][x] = null for empty background square, or 0..6 (0 = darkest shadow on face, 6 = brightest highlight on face)
@@ -468,7 +539,7 @@ async function loadPortraitGrid40(photoRelPath) {
       if (isBg[i]) {
         row.push(null);
       } else {
-        const norm = Math.max(0, Math.min(1, (lums[i] - lo) / span));
+        const norm = Math.pow(Math.max(0, Math.min(1, (lums[i] - lo) / span)), 0.92);
         const shade = Math.min(6, Math.max(0, Math.round(norm * 6)));
         row.push(shade);
       }
