@@ -1744,7 +1744,6 @@ function buildReadme(config) {
   return [
     `<p align="center">\n  ${pictureTag("header", `${config.fullName || config.shortName} — ${config.role} (${config.location})`, "100%").replaceAll("\n", "\n  ")}\n</p>`,
     `<p align="center">\n  ${pictureTag("about", `About ${config.shortName} — git log commit history`, "100%").replaceAll("\n", "\n  ")}\n</p>`,
-    `<p align="center">\n  ${pictureTag("stack", `Tech Stack — ${(config.stack || []).join(", ")}`, "100%").replaceAll("\n", "\n  ")}\n</p>`,
     `<p align="center">\n  ${pictureTag("stats", "GitHub Stats — Commits, PRs, Stars, and Repositories", "49%").replaceAll("\n", "\n  ")}\n  ${pictureTag("languages", "Top Languages — 10x10 Percentage Square Grid", "49%").replaceAll("\n", "\n  ")}\n</p>`,
     `<p align="center">\n  ${pictureTag("streak", "GitHub Contribution Graph and Longest Streak", "100%").replaceAll("\n", "\n  ")}\n</p>`,
     `<p align="center">\n  ${pictureTag("projects-heading", "Featured Projects", "100%").replaceAll("\n", "\n  ")}\n</p>`,
@@ -1784,7 +1783,6 @@ async function main() {
     const jobs = [
       ["header", renderHeaderCard(config, portraitGrid, mode, pal, fonts)],
       ["about", renderAboutCard(config, mode, pal, fonts)],
-      ["stack", renderStackCard(config, mode, pal, fonts)],
       ["stats", renderStatsCard(ghData, mode, pal, fonts)],
       ["languages", renderLanguagesCard(ghData, mode, pal, fonts)],
       ["streak", renderStreakCard(ghData, mode, pal, fonts)],

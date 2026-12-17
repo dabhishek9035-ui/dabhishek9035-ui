@@ -16,14 +16,6 @@
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="./profile/cards/stack-dark.svg" />
-    <source media="(prefers-color-scheme: light)" srcset="./profile/cards/stack-light.svg" />
-    <img alt="Tech Stack — Python, PyTorch, TensorFlow, scikit-learn, Hugging Face, Pandas, NumPy, TypeScript, React, Tauri, Node.js, FastAPI, Flask, Streamlit, SQLite, Git" src="./profile/cards/stack-light.svg" width="100%" />
-  </picture>
-</p>
-
-<p align="center">
-  <picture>
     <source media="(prefers-color-scheme: dark)" srcset="./profile/cards/stats-dark.svg" />
     <source media="(prefers-color-scheme: light)" srcset="./profile/cards/stats-light.svg" />
     <img alt="GitHub Stats — Commits, PRs, Stars, and Repositories" src="./profile/cards/stats-light.svg" width="49%" />

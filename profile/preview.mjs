@@ -27,7 +27,6 @@ function buildColumnHtml(config, mode) {
 
   rows.push(`<div class="row">${img("header", "Header", "100%")}</div>`);
   rows.push(`<div class="row">${img("about", "About", "100%")}</div>`);
-  rows.push(`<div class="row">${img("stack", "Stack", "100%")}</div>`);
   rows.push(
     `<div class="row pair">${img("stats", "Stats", "49%")}${img("languages", "Languages", "49%")}</div>`
   );
