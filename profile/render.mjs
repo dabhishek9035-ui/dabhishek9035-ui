@@ -2,7 +2,6 @@ import crypto from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import sharp from "sharp";
 import * as simpleIcons from "simple-icons";
 import subsetFont from "subset-font";
 
@@ -358,198 +357,6 @@ function renderIcon24(name, x, y, size, color) {
 }
 
 // ---------------------------------------------------------------------------
-// Photo -> Automatic Face Crop + 40x40 Face Portrait Grid via sharp
-// ---------------------------------------------------------------------------
-async function detectFaceCrop(fullPath) {
-  const meta = await sharp(fullPath).rotate().metadata();
-  const W = meta.width || 400;
-  const H = meta.height || 400;
-
-  const S = 160;
-  const { data } = await sharp(fullPath)
-    .rotate()
-    .resize(S, S, { fit: "fill" })
-    .removeAlpha()
-    .raw()
-    .toBuffer({ resolveWithObject: true });
-
-  const skinPts = [];
-  // Restrict search to central head zone so peripheral warm streetlamps/objects don't pull the crop
-  for (let y = Math.floor(S * 0.10); y < Math.floor(S * 0.68); y++) {
-    for (let x = Math.floor(S * 0.25); x < Math.floor(S * 0.75); x++) {
-      const idx = (y * S + x) * 3;
-      const r = data[idx];
-      const g = data[idx + 1];
-      const b = data[idx + 2];
-      const cb = 128 - 0.168736 * r - 0.331264 * g + 0.5 * b;
-      const cr = 128 + 0.5 * r - 0.418688 * g - 0.081312 * b;
-      if (
-        r > 75 &&
-        g > 40 &&
-        b > 25 &&
-        r > g &&
-        r > b &&
-        r - Math.min(g, b) > 18 &&
-        cb >= 77 &&
-        cb <= 130 &&
-        cr >= 134 &&
-        cr <= 178
-      ) {
-        skinPts.push([x, y]);
-      }
-    }
-  }
-
-  if (skinPts.length < 40) return null;
-
-  const xs = skinPts.map((p) => p[0]).sort((a, b) => a - b);
-  const ys = skinPts.map((p) => p[1]).sort((a, b) => a - b);
-  const x0 = (xs[Math.floor(xs.length * 0.03)] / S) * W;
-  const x1 = (xs[Math.floor(xs.length * 0.97)] / S) * W;
-  const y0 = (ys[Math.floor(ys.length * 0.03)] / S) * H;
-  const y1 = (ys[Math.floor(ys.length * 0.92)] / S) * H;
-
-  const faceW = x1 - x0;
-  const faceH = y1 - y0;
-  if (faceW <= W * 0.08) return null;
-
-  const cx = (x0 + x1) / 2;
-  const side = Math.min(W, H, Math.round(Math.max(faceW * 2.05, faceH * 1.55)));
-  const top = Math.max(0, Math.min(H - side, Math.round(y0 - side * 0.27)));
-  const left = Math.max(0, Math.min(W - side, Math.round(cx - side / 2)));
-  return { left, top, width: side, height: side };
-}
-
-async function loadPortraitGrid40(photoRelPath) {
-  const fullPath = path.resolve(ROOT_DIR, photoRelPath);
-  const N = 40;
-  const crop = await detectFaceCrop(fullPath);
-
-  let pipeline = sharp(fullPath).rotate();
-  if (crop) {
-    pipeline = pipeline.extract(crop);
-  }
-
-  const midBuf = await pipeline
-    .resize(120, 120, { fit: "cover", position: "attention" })
-    .sharpen({ sigma: 0.95, m1: 1.3, m2: 1.8 })
-    .png()
-    .toBuffer();
-
-  const { data } = await sharp(midBuf)
-    .resize(N, N, { kernel: sharp.kernel.lanczos3 })
-    .removeAlpha()
-    .raw()
-    .toBuffer({ resolveWithObject: true });
-
-  const rgbAt = (x, y) => {
-    const idx = (y * N + x) * 3;
-    return [data[idx], data[idx + 1], data[idx + 2]];
-  };
-
-  // Sample outer top border seeds to characterize plain/studio background
-  const seeds = [
-    [0, 0],
-    [N - 1, 0],
-    [0, 3],
-    [N - 1, 3],
-    [Math.floor(N * 0.15), 0],
-    [Math.floor(N * 0.85), 0]
-  ];
-  const seedRgbs = seeds.map(([sx, sy]) => rgbAt(sx, sy));
-  const avgR = seedRgbs.reduce((a, c) => a + c[0], 0) / seedRgbs.length;
-  const avgG = seedRgbs.reduce((a, c) => a + c[1], 0) / seedRgbs.length;
-  const avgB = seedRgbs.reduce((a, c) => a + c[2], 0) / seedRgbs.length;
-
-  const distToSeed = (r, g, b) =>
-    Math.min(...seedRgbs.map(([sr, sg, sb]) => Math.hypot(r - sr, g - sg, b - sb)));
-  const distAvg = (r, g, b) => Math.hypot(r - avgR, g - avgG, b - avgB);
-
-  // Gradient-tolerant border flood fill (isolates plain/vignetted studio backdrop without punching holes in the face)
-  const isBg = new Uint8Array(N * N);
-  const queue = [];
-  const trySeed = (x, y) => {
-    const i = y * N + x;
-    if (isBg[i]) return;
-    const [r, g, b] = rgbAt(x, y);
-    if (distToSeed(r, g, b) <= 34 || distAvg(r, g, b) <= 38) {
-      isBg[i] = 1;
-      queue.push([x, y]);
-    }
-  };
-
-  for (let x = 0; x < N; x++) {
-    trySeed(x, 0);
-  }
-  for (let y = 0; y < N; y++) {
-    trySeed(0, y);
-    trySeed(N - 1, y);
-  }
-
-  while (queue.length > 0) {
-    const [cx, cy] = queue.shift();
-    const [cr, cg, cb] = rgbAt(cx, cy);
-    for (const [dx, dy] of [
-      [1, 0],
-      [-1, 0],
-      [0, 1],
-      [0, -1]
-    ]) {
-      const nx = cx + dx;
-      const ny = cy + dy;
-      if (nx >= 0 && nx < N && ny >= 0 && ny < N) {
-        const ni = ny * N + nx;
-        if (!isBg[ni]) {
-          const [nr, ng, nb] = rgbAt(nx, ny);
-          const stepDist = Math.hypot(nr - cr, ng - cg, nb - cb);
-          const globalDist = Math.min(distToSeed(nr, ng, nb), distAvg(nr, ng, nb));
-          if (stepDist <= 18 && globalDist <= 46) {
-            isBg[ni] = 1;
-            queue.push([nx, ny]);
-          }
-        }
-      }
-    }
-  }
-
-  // Collect perceptual luminance of face/foreground pixels for auto-contrast 7-shade quantization
-  const lums = new Float32Array(N * N);
-  const fgLums = [];
-  for (let y = 0; y < N; y++) {
-    for (let x = 0; x < N; x++) {
-      const i = y * N + x;
-      const [r, g, b] = rgbAt(x, y);
-      const lum = (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
-      lums[i] = lum;
-      if (!isBg[i]) fgLums.push(lum);
-    }
-  }
-
-  fgLums.sort((a, b) => a - b);
-  const lo = fgLums.length ? fgLums[Math.floor(fgLums.length * 0.05)] : 0.08;
-  const hi = fgLums.length ? fgLums[Math.floor(fgLums.length * 0.96)] : 0.92;
-  const span = Math.max(0.05, hi - lo);
-
-  // grid[y][x] = null for empty background square, or 0..6 (0 = darkest shadow on face, 6 = brightest highlight on face)
-  const grid = [];
-  for (let y = 0; y < N; y++) {
-    const row = [];
-    for (let x = 0; x < N; x++) {
-      const i = y * N + x;
-      if (isBg[i]) {
-        row.push(null);
-      } else {
-        const norm = Math.pow(Math.max(0, Math.min(1, (lums[i] - lo) / span)), 0.92);
-        const shade = Math.min(6, Math.max(0, Math.round(norm * 6)));
-        row.push(shade);
-      }
-    }
-    grid.push(row);
-  }
-  return grid;
-}
-
-// ---------------------------------------------------------------------------
 // Sample Data Fallback (used ONLY when profile/data/github.json is absent)
 // ---------------------------------------------------------------------------
 function buildSampleGithubData(username) {
@@ -566,7 +373,6 @@ function buildSampleGithubData(username) {
     for (let d = 0; d < 7; d++) {
       if (cur > end) break;
       const iso = cur.toISOString().slice(0, 10);
-      // Realistic sample streak window around week 42..44
       let count = 0;
       let level = 0;
       if (w >= 42 && w <= 43) {
@@ -587,20 +393,14 @@ function buildSampleGithubData(username) {
     isSample: true,
     username,
     followers: 17,
-    repos: 26,
-    stars: 14,
-    commits: 235,
-    pullRequests: 12,
-    issues: 8,
+    repos: 27,
+    stars: 13,
+    commits: 206,
+    pullRequests: 8,
+    issues: 2,
     totalContributions: total,
     weeks,
-    languages: {
-      TypeScript: 425000,
-      Python: 365000,
-      JavaScript: 80000,
-      HTML: 65000,
-      CSS: 65000
-    }
+    languages: {}
   };
 }
 
@@ -615,49 +415,19 @@ async function loadGithubData(username) {
 }
 
 // ---------------------------------------------------------------------------
-// CARD 1: Header (1280 x 420)
+// CARD 1: Header (1280 x 314) — Full-Width Pixel Name on Contribution Grid
 // ---------------------------------------------------------------------------
-async function renderHeaderCard(config, portraitGrid, mode, pal, fonts) {
+async function renderHeaderCard(config, mode, pal, fonts) {
   const W = 1280;
-  const H = 420;
+  const H = 314;
   const isDark = mode === "dark";
 
-  // Left: 40x40 portrait grid of rounded squares
-  const pCell = 7.0;
-  const pGap = 1.6;
-  const pPitch = pCell + pGap; // 8.6 -> 40*8.6 - 1.6 = 342.4
-  const px0 = 38;
-  const py0 = 39;
-
-  const portraitRects = [];
-  for (let r = 0; r < 40; r++) {
-    for (let c = 0; c < 40; c++) {
-      const shade = portraitGrid[r][c];
-      let fill;
-      if (shade === null) {
-        fill = pal.squares[0];
-      } else {
-        // Flip shade polarity between light & dark mode so highlights stay bright and shadows stay dark!
-        // pal.portrait is ordered [subtle -> high-contrast] in both themes:
-        //   Light: [0]=lightest sky highlight .. [6]=deepest navy shadow -> flip (6 - shade)
-        //   Dark:  [0]=deepest navy shadow    .. [6]=brightest cyan glow -> direct (shade)
-        fill = isDark ? pal.portrait[shade] : pal.portrait[6 - shade];
-      }
-      const wave = Math.min(23, Math.floor(((r + c) / 78) * 24));
-      const x = (px0 + c * pPitch).toFixed(1);
-      const y = (py0 + r * pPitch).toFixed(1);
-      portraitRects.push(
-        `<rect class="pw${wave}" x="${x}" y="${y}" width="${pCell}" height="${pCell}" rx="1.9" fill="${fill}"/>`
-      );
-    }
-  }
-
-  // Right: Name (up to 8 letters) in 5x7 pixel font on a 51x11 contribution grid
+  // Name (up to 8 letters) in 5x7 pixel font centered on a full-width 63x11 contribution grid
   const rawName = String(config.shortName || "ABHISHEK")
     .toUpperCase()
     .slice(0, 8);
   const chars = [...rawName];
-  const gCols = 51;
+  const gCols = 63;
   const gRows = 11;
   const wordCols = chars.length * 5 + Math.max(0, chars.length - 1);
   const startCol = Math.max(1, Math.floor((gCols - wordCols) / 2));
@@ -676,18 +446,18 @@ async function renderHeaderCard(config, portraitGrid, mode, pal, fonts) {
     }
   });
 
-  const nCell = 12.6;
-  const nGap = 3.1;
-  const nPitch = nCell + nGap; // 51 * 15.7 - 3.1 = 797.6
-  const nx0 = 426;
-  const ny0 = 48;
+  const nCell = 15.0;
+  const nGap = 3.8;
+  const nPitch = nCell + nGap; // 63 * 18.8 - 3.8 = 1180.6 -> centered at x=49.7
+  const nx0 = 49.7;
+  const ny0 = 34;
 
   const rand = seededRand(9035);
   const baseNameGrid = [];
   const randGraphOverlay = [];
   const sweepOverlay = [];
 
-  const colBuckets = 18; // quantized left-to-right column animation waves
+  const colBuckets = 22; // quantized left-to-right column animation waves
   for (let r = 0; r < gRows; r++) {
     for (let c = 0; c < gCols; c++) {
       const x = (nx0 + c * nPitch).toFixed(1);
@@ -698,37 +468,37 @@ async function renderHeaderCard(config, portraitGrid, mode, pal, fonts) {
       // Resting finished grid: crisp name letters on empty contribution squares
       const baseFill = isLetter ? pal.squares[4] : pal.squares[0];
       baseNameGrid.push(
-        `<rect x="${x}" y="${y}" width="${nCell}" height="${nCell}" rx="2.8" fill="${baseFill}"/>`
+        `<rect x="${x}" y="${y}" width="${nCell}" height="${nCell}" rx="3.2" fill="${baseFill}"/>`
       );
 
-      // Stage 1 transient overlay: starts as a random contribution graph, then clears left-to-right to reveal the lit name!
+      // Stage 1 transient overlay: starts as a random contribution graph, then clears left-to-right to reveal the lit name
       const rVal = rand();
       const randLevel = rVal < 0.45 ? 0 : rVal < 0.7 ? 1 : rVal < 0.88 ? 2 : 3;
       randGraphOverlay.push(
-        `<rect class="transient rg${bucket}" x="${x}" y="${y}" width="${nCell}" height="${nCell}" rx="2.8" fill="${pal.squares[randLevel]}"/>`
+        `<rect class="transient rg${bucket}" x="${x}" y="${y}" width="${nCell}" height="${nCell}" rx="3.2" fill="${pal.squares[randLevel]}"/>`
       );
 
       // Stage 2 transient overlay: soft light sweep gliding left-to-right across the lit name squares
       if (isLetter) {
         const sweepColor = isDark ? "#FFFFFF" : "#A5F3FC";
         sweepOverlay.push(
-          `<rect class="transient sw${bucket}" x="${x}" y="${y}" width="${nCell}" height="${nCell}" rx="2.8" fill="${sweepColor}" opacity="0"/>`
+          `<rect class="transient sw${bucket}" x="${x}" y="${y}" width="${nCell}" height="${nCell}" rx="3.2" fill="${sweepColor}" opacity="0"/>`
         );
       }
     }
   }
 
-  // Build column-staggered keyframes for Random-Graph -> Lit-Name -> Soft-Light-Sweep (13.4s loop)
-  const dur = 13.4;
+  // Build column-staggered keyframes for Random-Graph -> Lit-Name -> Soft-Light-Sweep (13.2s loop)
+  const dur = 13.2;
   const nameAnimRules = [];
   for (let b = 0; b < colBuckets; b++) {
     const frac = b / (colBuckets - 1);
-    const revealStart = (10 + frac * 15).toFixed(2); // 10%..25%
+    const revealStart = (8 + frac * 16).toFixed(2); // 8%..24%
     const revealEnd = (Number(revealStart) + 3.5).toFixed(2);
     const resetStart = (90 + frac * 5).toFixed(2);
     const resetEnd = Math.min(99, Number(resetStart) + 3).toFixed(2);
 
-    const sweepStart = (26 + frac * 14).toFixed(2); // 26%..40%
+    const sweepStart = (25 + frac * 15).toFixed(2); // 25%..40%
     const sweepPeak = (Number(sweepStart) + 2.5).toFixed(2);
     const sweepEnd = (Number(sweepStart) + 5.5).toFixed(2);
 
@@ -747,29 +517,20 @@ async function renderHeaderCard(config, portraitGrid, mode, pal, fonts) {
     }`);
   }
 
-  const portraitCss = buildRippleCss({
-    prefix: "pw",
-    steps: 24,
-    duration: dur,
-    buildStart: 1.0,
-    buildSpan: 15.0,
-    popDur: 4.0,
-    clearStart: 89.0,
-    clearSpan: 5.5,
-    mode: "fade"
-  });
+  // Accent pixel bar + Role (left) & Location + Handle (right) underneath the Name Grid
+  const divSquares = Array.from({ length: 16 }, (_, i) => {
+    const shadeIdx = 4 - Math.min(3, Math.floor(i / 4));
+    return `<rect x="${50 + i * 12}" y="250" width="8" height="8" rx="2" fill="${pal.squares[shadeIdx]}"/>`;
+  }).join("");
 
-  // Role lines & Location row underneath the Name Grid
-  const roleLines = wrapText(config.role, 52).slice(0, 2);
-  const roleSvg = roleLines
-    .map(
-      (ln, idx) =>
-        `<text x="426" y="${282 + idx * 25}" class="jb" font-size="16.5" font-weight="700" fill="${pal.text}">${esc(ln)}</text>`
-    )
-    .join("\n  ");
+  const roleText =
+    String(config.role || "").length > 74
+      ? String(config.role).slice(0, 73) + "…"
+      : String(config.role || "");
+  const metaText = `${config.location}  ·  @${config.username}`;
+  const metaY = 284;
+  const pinOriginX = Math.round(1230 - metaText.length * 8.8 - 28);
 
-  const metaY = roleLines.length > 1 ? 356 : 334;
-  // Pixel-square location pin made of tiny 5x5 rounded squares
   const pinCoords = [
     [1, 0], [2, 0], [3, 0],
     [0, 1], [4, 1],
@@ -780,39 +541,29 @@ async function renderHeaderCard(config, portraitGrid, mode, pal, fonts) {
   const pinRects = pinCoords
     .map(
       ([px, py]) =>
-        `<rect x="${426 + px * 4}" y="${metaY - 15 + py * 4}" width="3.2" height="3.2" rx="0.8" fill="${pal.squares[3]}"/>`
+        `<rect x="${pinOriginX + px * 4}" y="${metaY - 15 + py * 4}" width="3.2" height="3.2" rx="0.8" fill="${pal.squares[3]}"/>`
     )
     .join("");
 
-  // Accent pixel bar divider between Name Grid and Role
-  const divSquares = Array.from({ length: 12 }, (_, i) => {
-    const shadeIdx = 4 - Math.min(3, Math.floor(i / 3));
-    return `<rect x="${426 + i * 12}" y="242" width="8" height="8" rx="2" fill="${pal.squares[shadeIdx]}"/>`;
-  }).join("");
-
   const body = `
   ${drawCardBase(W, H, pal)}
-  <!-- 40x40 Face Portrait Square Grid -->
-  <rect x="${px0 - 8}" y="${py0 - 8}" width="358.4" height="358.4" rx="10" fill="none" stroke="${pal.border}" stroke-width="1.2"/>
-  <g>${portraitRects.join("")}</g>
-
-  <!-- 5x7 Pixel Name on Contribution Grid -->
+  <!-- 5x7 Pixel Name on Full-Width Contribution Grid -->
   <g>${baseNameGrid.join("")}</g>
   <g>${randGraphOverlay.join("")}</g>
   <g>${sweepOverlay.join("")}</g>
 
   <!-- Pixel Divider, Role & Location -->
   <g>${divSquares}</g>
-  ${roleSvg}
+  <text x="50" y="${metaY}" class="jb" font-size="16" font-weight="700" fill="${pal.text}">${esc(roleText)}</text>
   <g>${pinRects}</g>
-  <text x="454" y="${metaY}" class="jb" font-size="14.5" font-weight="400" fill="${pal.secondaryText}">${esc(config.location)}  ·  @${esc(config.username)}</text>`;
+  <text x="1230" y="${metaY}" text-anchor="end" class="jb" font-size="14.5" font-weight="400" fill="${pal.secondaryText}">${esc(metaText)}</text>`;
 
   return finalizeSvg({
     width: W,
     height: H,
     title: `${config.fullName || config.shortName} — ${config.role}`,
-    desc: `Animated square-grid header with 40x40 pixel portrait and ${rawName} on a contribution graph in ${config.location}.`,
-    css: portraitCss + nameAnimRules.join(""),
+    desc: `Animated square-grid header displaying ${rawName} on a contribution graph in ${config.location}.`,
+    css: nameAnimRules.join(""),
     body,
     ...fonts
   });
@@ -1765,7 +1516,6 @@ async function main() {
   ]);
   const fonts = { regularBuf, boldBuf };
 
-  const portraitGrid = await loadPortraitGrid40(config.photo || "profile/photo.jpg");
   const ghData = await loadGithubData(config.username);
 
   await fs.mkdir(CARDS_DIR, { recursive: true });
@@ -1781,7 +1531,7 @@ async function main() {
     const pal = config.colours[mode];
 
     const jobs = [
-      ["header", renderHeaderCard(config, portraitGrid, mode, pal, fonts)],
+      ["header", renderHeaderCard(config, mode, pal, fonts)],
       ["about", renderAboutCard(config, mode, pal, fonts)],
       ["stats", renderStatsCard(ghData, mode, pal, fonts)],
       ["streak", renderStreakCard(ghData, mode, pal, fonts)],
