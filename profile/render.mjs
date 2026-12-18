@@ -981,11 +981,11 @@ async function renderStackCard(config, mode, pal, fonts) {
 }
 
 // ---------------------------------------------------------------------------
-// CARD 4: Stats — Half Width (630 x 364) Stacked Block Towers (Log Scale)
+// CARD 4: Stats — Full Width (1280 x 304) Stacked Block Towers (Log Scale)
 // ---------------------------------------------------------------------------
 async function renderStatsCard(ghData, mode, pal, fonts) {
-  const W = 630;
-  const H = 364;
+  const W = 1280;
+  const H = 304;
   const stats = [
     { label: "COMMITS", value: ghData.commits || 0 },
     { label: "PRS", value: ghData.pullRequests || 0 },
@@ -994,17 +994,17 @@ async function renderStatsCard(ghData, mode, pal, fonts) {
   ];
 
   const maxVal = Math.max(10, ...stats.map((s) => s.value));
-  const maxRows = 10;
-  const colsPerTower = 4;
+  const maxRows = 9;
+  const colsPerTower = 8;
   const bSize = 14;
-  const bGap = 3.5;
-  const bPitch = bSize + bGap; // 17.5px per row; 4 cols wide -> 66.5px wide tower
-  const baseY = 296;
-  const slotW = (W - 72) / stats.length;
+  const bGap = 4;
+  const bPitch = bSize + bGap; // 18px per row; 8 cols wide -> 140px wide tower
+  const baseY = 250;
+  const slotW = (W - 120) / stats.length;
 
   const towersSvg = [];
   stats.forEach((st, tIdx) => {
-    const centerX = 36 + tIdx * slotW + slotW / 2;
+    const centerX = 60 + tIdx * slotW + slotW / 2;
     const towerW = colsPerTower * bSize + (colsPerTower - 1) * bGap;
     const tx0 = centerX - towerW / 2;
 
@@ -1014,7 +1014,7 @@ async function renderStatsCard(ghData, mode, pal, fonts) {
       rows = Math.max(2, Math.min(maxRows, Math.round(2 + (maxRows - 2) * ratio)));
     }
 
-    // Background ghost guide slots (10 rows of faint empty squares)
+    // Background ghost guide slots (9 rows of faint empty squares)
     for (let r = 0; r < maxRows; r++) {
       const by = baseY - (r + 1) * bPitch;
       for (let c = 0; c < colsPerTower; c++) {
@@ -1042,8 +1042,8 @@ async function renderStatsCard(ghData, mode, pal, fonts) {
     const topY = baseY - rows * bPitch - 11;
     const numWave = Math.min(19, tIdx * 2 + rows);
     towersSvg.push(
-      `<text class="jb tw${numWave}" x="${centerX.toFixed(1)}" y="${topY.toFixed(1)}" text-anchor="middle" font-size="15.5" font-weight="700" fill="${pal.text}">${esc(st.value)}</text>`,
-      `<text class="jb" x="${centerX.toFixed(1)}" y="${baseY + 26}" text-anchor="middle" font-size="11.5" font-weight="700" fill="${pal.secondaryText}">${esc(st.label)}</text>`
+      `<text class="jb tw${numWave}" x="${centerX.toFixed(1)}" y="${topY.toFixed(1)}" text-anchor="middle" font-size="16" font-weight="700" fill="${pal.text}">${esc(st.value)}</text>`,
+      `<text class="jb" x="${centerX.toFixed(1)}" y="${baseY + 26}" text-anchor="middle" font-size="12" font-weight="700" fill="${pal.secondaryText}">${esc(st.label)}</text>`
     );
   });
 
@@ -1063,7 +1063,7 @@ async function renderStatsCard(ghData, mode, pal, fonts) {
   ${drawCardBase(W, H, pal, { sampleData: ghData.isSample })}
   ${drawSectionSquareIcon(34, 24, pal)}
   <text x="62" y="38" class="jb" font-size="14" font-weight="700" fill="${pal.text}">GITHUB STATS · LOG-SCALE TOWERS</text>
-  <line x1="34" y1="298" x2="${W - 34}" y2="298" stroke="${pal.border}" stroke-width="1.5"/>
+  <line x1="34" y1="${baseY + 2}" x2="${W - 34}" y2="${baseY + 2}" stroke="${pal.border}" stroke-width="1.5"/>
   ${towersSvg.join("\n  ")}
   `;
 
@@ -1744,7 +1744,7 @@ function buildReadme(config) {
   return [
     `<p align="center">\n  ${pictureTag("header", `${config.fullName || config.shortName} — ${config.role} (${config.location})`, "100%").replaceAll("\n", "\n  ")}\n</p>`,
     `<p align="center">\n  ${pictureTag("about", `About ${config.shortName} — git log commit history`, "100%").replaceAll("\n", "\n  ")}\n</p>`,
-    `<p align="center">\n  ${pictureTag("stats", "GitHub Stats — Commits, PRs, Stars, and Repositories", "49%").replaceAll("\n", "\n  ")}\n  ${pictureTag("languages", "Top Languages — 10x10 Percentage Square Grid", "49%").replaceAll("\n", "\n  ")}\n</p>`,
+    `<p align="center">\n  ${pictureTag("stats", "GitHub Stats — Commits, PRs, Stars, and Repositories", "100%").replaceAll("\n", "\n  ")}\n</p>`,
     `<p align="center">\n  ${pictureTag("streak", "GitHub Contribution Graph and Longest Streak", "100%").replaceAll("\n", "\n  ")}\n</p>`,
     `<p align="center">\n  ${pictureTag("projects-heading", "Featured Projects", "100%").replaceAll("\n", "\n  ")}\n</p>`,
     ...projectRows,
@@ -1784,7 +1784,6 @@ async function main() {
       ["header", renderHeaderCard(config, portraitGrid, mode, pal, fonts)],
       ["about", renderAboutCard(config, mode, pal, fonts)],
       ["stats", renderStatsCard(ghData, mode, pal, fonts)],
-      ["languages", renderLanguagesCard(ghData, mode, pal, fonts)],
       ["streak", renderStreakCard(ghData, mode, pal, fonts)],
       ["projects-heading", renderProjectsHeadingCard(config, mode, pal, fonts)],
       ["footer", renderFooterCard(mode, pal, fonts)]
