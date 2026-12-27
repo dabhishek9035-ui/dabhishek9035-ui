@@ -18,7 +18,6 @@ function esc(val) {
 }
 
 function buildColumnHtml(config, mode) {
-  const links = config.links || [];
   const rows = [];
 
   const img = (name, alt, w) =>
@@ -26,16 +25,7 @@ function buildColumnHtml(config, mode) {
 
   rows.push(`<div class="row">${img("header", "Header", "100%")}</div>`);
   rows.push(`<div class="row">${img("stats", "Stats", "100%")}</div>`);
-  rows.push(`<div class="row">${img("streak", "Streak", "100%")}</div>`);
-
-  const linkBtns = links
-    .map(
-      (lk, i) =>
-        `<a class="card-link btn" href="${esc(lk.url)}" target="_blank" rel="noreferrer">${img(`link-${i + 1}`, lk.label, "100%")}</a>`
-    )
-    .join("");
-  rows.push(`<div class="row links">${linkBtns}</div>`);
-  rows.push(`<div class="row">${img("footer", "Footer", "100%")}</div>`);
+  rows.push(`<div class="row">${img("streak", "Contributions", "100%")}</div>`);
 
   return rows.join("\n");
 }

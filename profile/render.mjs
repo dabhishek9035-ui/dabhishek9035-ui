@@ -527,14 +527,13 @@ function computeStreaks(weeks) {
 
 async function renderStreakCard(ghData, mode, pal, fonts) {
   const W = 1280;
-  const H = 320;
+  const H = 264;
   const isDark = mode === "dark";
   const weeks = (ghData.weeks || []).slice(-53);
-  const { allDays, longest, current } = computeStreaks(weeks);
-  const streakDates = new Set(longest.dates);
+  const allDays = weeks.flat().sort((a, b) => a.date.localeCompare(b.date));
 
   const gx0 = 68;
-  const gy0 = 104;
+  const gy0 = 92;
   const cell = 11.8;
   const gap = 3.0;
   const pitch = cell + gap;
@@ -545,8 +544,6 @@ async function renderStreakCard(ghData, mode, pal, fonts) {
   let lastLabelX = -100;
 
   const yearCells = [];
-  const streakHighlightCells = [];
-  const ringColor = isDark ? "#FFFFFF" : "#071A26";
 
   weeks.forEach((wk, wi) => {
     const cx = gx0 + wi * pitch;
@@ -571,74 +568,33 @@ async function renderStreakCard(ghData, mode, pal, fonts) {
       yearCells.push(
         `<rect x="${cx.toFixed(1)}" y="${cy.toFixed(1)}" width="${cell}" height="${cell}" rx="2.6" fill="${pal.squares[lvl]}"/>`
       );
-
-      if (streakDates.has(d.date)) {
-        streakHighlightCells.push(
-          `<rect x="${(cx - 1).toFixed(1)}" y="${(cy - 1).toFixed(1)}" width="${(cell + 2).toFixed(1)}" height="${(cell + 2).toFixed(1)}" rx="3.2" fill="${pal.squares[4]}" stroke="${ringColor}" stroke-width="1.3"/>`
-        );
-      }
     });
   });
 
   const firstDate = allDays[0]?.date || "";
   const lastDate = allDays[allDays.length - 1]?.date || "";
-  const curSub =
-    current.count > 0
-      ? `${formatDateShort(current.start)} – ${formatDateShort(current.end)}`
-      : `As of ${formatDateShort(lastDate)}`;
-  const longSub =
-    longest.count > 0
-      ? `${formatDateShort(longest.start)} – ${formatDateShort(longest.end)}`
-      : "No streak recorded";
+  const dateRange = `${formatDateShort(firstDate)} – ${formatDateShort(lastDate)}`;
 
-  const sidePanels = [
-    {
-      label: "TOTAL CONTRIBUTIONS",
-      val: `${ghData.totalContributions || 0}`,
-      dates: `${formatDateShort(firstDate)} – ${formatDateShort(lastDate)}`,
-      highlight: false
-    },
-    {
-      label: "CURRENT STREAK",
-      val: `${current.count} ${current.count === 1 ? "day" : "days"}`,
-      dates: curSub,
-      highlight: false
-    },
-    {
-      label: "LONGEST STREAK",
-      val: `${longest.count} ${longest.count === 1 ? "day" : "days"}`,
-      dates: longSub,
-      highlight: true
-    }
-  ];
-
-  const sideSvg = sidePanels
-    .map((p, idx) => {
-      const py = 66 + idx * 78;
-      const strokeCol = p.highlight ? pal.squares[4] : pal.border;
-      const strokeW = p.highlight ? "1.8" : "1.2";
-      return `
-      <g>
-        <rect x="878" y="${py}" width="366" height="68" rx="9" fill="${pal.squares[0]}" fill-opacity="${isDark ? "0.6" : "0.5"}" stroke="${strokeCol}" stroke-width="${strokeW}"/>
-        <rect x="892" y="${py + 13}" width="8" height="8" rx="2" fill="${p.highlight ? pal.squares[4] : pal.squares[3]}"/>
-        <text x="908" y="${py + 21}" class="jb" font-size="10.5" font-weight="700" fill="${pal.secondaryText}">${esc(p.label)}</text>
-        <text x="892" y="${py + 44}" class="jb" font-size="18" font-weight="700" fill="${p.highlight ? pal.squares[isDark ? 4 : 3] : pal.text}">${esc(p.val)}</text>
-        <text x="892" y="${py + 59}" class="jb" font-size="10.5" fill="${pal.secondaryText}">${esc(p.dates)}</text>
-      </g>`;
-    })
-    .join("\n");
+  const totalCard = `
+    <g>
+      <rect x="878" y="84" width="366" height="122" rx="10" fill="${pal.squares[0]}" fill-opacity="${isDark ? "0.6" : "0.5"}" stroke="${pal.border}" stroke-width="1.4"/>
+      <rect x="898" y="106" width="9" height="9" rx="2" fill="${pal.squares[3]}"/>
+      <text x="915" y="114.5" class="jb" font-size="11.5" font-weight="700" fill="${pal.secondaryText}">TOTAL CONTRIBUTIONS</text>
+      <text x="898" y="158" class="jb" font-size="34" font-weight="700" fill="${pal.text}">${esc(ghData.totalContributions || 0)}</text>
+      <text x="898" y="185" class="jb" font-size="11.5" fill="${pal.secondaryText}">${esc(dateRange)}</text>
+    </g>`;
 
   const legendSquares = [0, 1, 2, 3, 4]
     .map(
       (l, i) =>
-        `<rect x="${692 + i * 16}" y="242" width="12" height="12" rx="2.5" fill="${pal.squares[l]}"/>`
+        `<rect x="${692 + i * 16}" y="216" width="12" height="12" rx="2.5" fill="${pal.squares[l]}"/>`
     )
     .join("");
 
   const body = `
   ${drawCardBase(W, H, pal, { sampleData: ghData.isSample })}
   ${drawSectionSquareIcon(34, 24, pal)}
-  <text x="62" y="38" class="jb" font-size="14" font-weight="700" fill="${pal.text}">YEAR CONTRIBUTIONS &amp; LONGEST STREAK</text>
+  <text x="62" y="38" class="jb" font-size="14" font-weight="700" fill="${pal.text}">YEAR CONTRIBUTIONS</text>
 
   <text x="34" y="${gy0 + pitch * 1 + 9.5}" class="jb" font-size="10" fill="${pal.secondaryText}">Mon</text>
   <text x="34" y="${gy0 + pitch * 3 + 9.5}" class="jb" font-size="10" fill="${pal.secondaryText}">Wed</text>
@@ -646,21 +602,19 @@ async function renderStreakCard(ghData, mode, pal, fonts) {
   ${monthLabels.join("\n  ")}
 
   <g>${yearCells.join("")}</g>
-  <g>${streakHighlightCells.join("")}</g>
 
-  <text x="68" y="252" class="jb" font-size="10.5" fill="${pal.secondaryText}">Framed squares mark longest streak</text>
-  <text x="652" y="252" class="jb" font-size="10.5" fill="${pal.secondaryText}">Less</text>
+  <text x="652" y="226" class="jb" font-size="10.5" fill="${pal.secondaryText}">Less</text>
   ${legendSquares}
-  <text x="778" y="252" class="jb" font-size="10.5" fill="${pal.secondaryText}">More</text>
+  <text x="778" y="226" class="jb" font-size="10.5" fill="${pal.secondaryText}">More</text>
 
-  ${sideSvg}
+  ${totalCard}
   `;
 
   return finalizeSvg({
     width: W,
     height: H,
-    title: `Contribution Streak — ${ghData.totalContributions} total, ${longest.count}-day longest streak`,
-    desc: `Full year GitHub contribution graph with ${longest.count}-day longest streak (${longSub}) and ${current.count}-day current streak.`,
+    title: `Year Contributions — ${ghData.totalContributions || 0} total`,
+    desc: `Full year GitHub contribution graph with ${ghData.totalContributions || 0} total contributions (${dateRange}).`,
     body,
     ...fonts
   });
@@ -764,21 +718,10 @@ function pictureTag(cardBaseName, alt, widthPct) {
 }
 
 function buildReadme(config) {
-  const links = config.links || [];
-
-  const linkButtons = links
-    .map((lk, i) => {
-      const pic = pictureTag(`link-${i + 1}`, `${lk.label} — ${lk.url}`, "23%");
-      return `  <a href="${esc(lk.url)}">\n    ${pic.replaceAll("\n", "\n    ")}\n  </a>`;
-    })
-    .join("\n");
-
   return [
     `<p align="center">\n  ${pictureTag("header", `${config.fullName || config.shortName} — ${config.role} (${config.location})`, "100%").replaceAll("\n", "\n  ")}\n</p>`,
     `<p align="center">\n  ${pictureTag("stats", "GitHub Stats — Commits, PRs, and Repositories", "100%").replaceAll("\n", "\n  ")}\n</p>`,
-    `<p align="center">\n  ${pictureTag("streak", "GitHub Contribution Graph and Longest Streak", "100%").replaceAll("\n", "\n  ")}\n</p>`,
-    `<p align="center">\n${linkButtons}\n</p>`,
-    `<p align="center">\n  ${pictureTag("footer", "git push origin main — Everything up-to-date", "100%").replaceAll("\n", "\n  ")}\n</p>`,
+    `<p align="center">\n  ${pictureTag("streak", "GitHub Year Contributions", "100%").replaceAll("\n", "\n  ")}\n</p>`,
     ""
   ].join("\n\n");
 }
@@ -810,13 +753,8 @@ async function main() {
     const jobs = [
       ["header", renderHeaderCard(config, mode, pal, fonts)],
       ["stats", renderStatsCard(ghData, mode, pal, fonts)],
-      ["streak", renderStreakCard(ghData, mode, pal, fonts)],
-      ["footer", renderFooterCard(mode, pal, fonts)]
+      ["streak", renderStreakCard(ghData, mode, pal, fonts)]
     ];
-
-    (config.links || []).forEach((lk, i) => {
-      jobs.push([`link-${i + 1}`, renderLinkCard(lk, mode, pal, fonts)]);
-    });
 
     const results = await Promise.all(
       jobs.map(async ([name, promise]) => [name, await promise])
