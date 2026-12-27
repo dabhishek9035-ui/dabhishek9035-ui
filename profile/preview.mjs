@@ -18,7 +18,6 @@ function esc(val) {
 }
 
 function buildColumnHtml(config, mode) {
-  const projects = (config.projects || []).slice(0, 4);
   const links = config.links || [];
   const rows = [];
 
@@ -26,18 +25,8 @@ function buildColumnHtml(config, mode) {
     `<img class="card-img" data-src="/cards/${name}-${mode}.svg" src="/cards/${name}-${mode}.svg" alt="${esc(alt)}" style="width:${w};" />`;
 
   rows.push(`<div class="row">${img("header", "Header", "100%")}</div>`);
-  rows.push(`<div class="row">${img("about", "About", "100%")}</div>`);
   rows.push(`<div class="row">${img("stats", "Stats", "100%")}</div>`);
   rows.push(`<div class="row">${img("streak", "Streak", "100%")}</div>`);
-  rows.push(`<div class="row">${img("projects-heading", "Projects Heading", "100%")}</div>`);
-
-  for (let i = 0; i < projects.length; i += 2) {
-    const pair = projects
-      .slice(i, i + 2)
-      .map((p, off) => `<a class="card-link half" href="${esc(p.link)}" target="_blank" rel="noreferrer">${img(`project-${i + off + 1}`, p.name, "100%")}</a>`)
-      .join("");
-    rows.push(`<div class="row pair">${pair}</div>`);
-  }
 
   const linkBtns = links
     .map(

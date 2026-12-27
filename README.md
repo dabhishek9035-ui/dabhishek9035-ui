@@ -8,17 +8,9 @@
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="./profile/cards/about-dark.svg" />
-    <source media="(prefers-color-scheme: light)" srcset="./profile/cards/about-light.svg" />
-    <img alt="About ABHISHEK — git log commit history" src="./profile/cards/about-light.svg" width="100%" />
-  </picture>
-</p>
-
-<p align="center">
-  <picture>
     <source media="(prefers-color-scheme: dark)" srcset="./profile/cards/stats-dark.svg" />
     <source media="(prefers-color-scheme: light)" srcset="./profile/cards/stats-light.svg" />
-    <img alt="GitHub Stats — Commits, PRs, Stars, and Repositories" src="./profile/cards/stats-light.svg" width="100%" />
+    <img alt="GitHub Stats — Commits, PRs, and Repositories" src="./profile/cards/stats-light.svg" width="100%" />
   </picture>
 </p>
 
@@ -28,48 +20,6 @@
     <source media="(prefers-color-scheme: light)" srcset="./profile/cards/streak-light.svg" />
     <img alt="GitHub Contribution Graph and Longest Streak" src="./profile/cards/streak-light.svg" width="100%" />
   </picture>
-</p>
-
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="./profile/cards/projects-heading-dark.svg" />
-    <source media="(prefers-color-scheme: light)" srcset="./profile/cards/projects-heading-light.svg" />
-    <img alt="Featured Projects" src="./profile/cards/projects-heading-light.svg" width="100%" />
-  </picture>
-</p>
-
-<p align="center">
-  <a href="https://github.com/dabhishek9035-ui/deep_fake_and_ai_content_detecter">
-    <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="./profile/cards/project-1-dark.svg" />
-      <source media="(prefers-color-scheme: light)" srcset="./profile/cards/project-1-light.svg" />
-      <img alt="Verity — Deepfake Analyser (Python) — Local SigLIP 2 + SRM/FFT image &amp; DeBERTa-v3 text AI forensics (0.994 AUROC)." src="./profile/cards/project-1-light.svg" width="49%" />
-    </picture>
-  </a>
-  <a href="https://github.com/dabhishek9035-ui/CNN-vs-Visual_Transformer">
-    <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="./profile/cards/project-2-dark.svg" />
-      <source media="(prefers-color-scheme: light)" srcset="./profile/cards/project-2-light.svg" />
-      <img alt="Skin Lesion ViT vs. CNN (Python) — Leak-free HAM10000 benchmark comparing ViT-B/16 (0.705 F1) &amp; ResNet-50 + DermaScan." src="./profile/cards/project-2-light.svg" width="49%" />
-    </picture>
-  </a>
-</p>
-
-<p align="center">
-  <a href="https://github.com/dabhishek9035-ui/Hallucination-detecter-RAG">
-    <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="./profile/cards/project-3-dark.svg" />
-      <source media="(prefers-color-scheme: light)" srcset="./profile/cards/project-3-light.svg" />
-      <img alt="LLM Claim Verifier (Python) — Verifies LLM claims against Wikipedia, arXiv &amp; web via E5 ranking and BART NLI." src="./profile/cards/project-3-light.svg" width="49%" />
-    </picture>
-  </a>
-  <a href="https://github.com/dabhishek9035-ui/wHACKiest_team_abhiviraam">
-    <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="./profile/cards/project-4-dark.svg" />
-      <source media="(prefers-color-scheme: light)" srcset="./profile/cards/project-4-light.svg" />
-      <img alt="Pengu — Desktop MCP Agent (TypeScript) — Policy-gated React/Tauri Windows companion running Chrome, Gmail &amp; local MCP tools." src="./profile/cards/project-4-light.svg" width="49%" />
-    </picture>
-  </a>
 </p>
 
 <p align="center">
